@@ -42,7 +42,7 @@ textual = [
 # als Git-URL - PyPI nimmt keine Pakete mit Git-Abhaengigkeiten an.
 demo = [
     "textual-themes[textual]",
-    "textual-widgets>=0.32.1",
+    "textual-widgets>=0.32.3",
 ]
 dev = [
     "textual-themes[demo]",
