@@ -657,7 +657,7 @@ wheels = [
 
 [[package]]
 name = "textual-themes"
-version = "0.15.2"
+version = "0.15.3"
 source = { editable = "." }
 
 [package.optional-dependencies]
@@ -692,21 +692,21 @@ requires-dist = [
     { name = "textual", marker = "extra == 'textual'", specifier = ">=0.86" },
     { name = "textual-themes", extras = ["demo"], marker = "extra == 'dev'" },
     { name = "textual-themes", extras = ["textual"], marker = "extra == 'demo'" },
-    { name = "textual-widgets", marker = "extra == 'demo'", specifier = ">=0.32.3" },
+    { name = "textual-widgets", marker = "extra == 'demo'", specifier = ">=0.32.4" },
 ]
 provides-extras = ["textual", "demo", "dev"]
 
 [[package]]
 name = "textual-widgets"
-version = "0.32.3"
+version = "0.32.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "rich" },
     { name = "textual" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5d/ad/9fd10d1042ea04c0b1bb0a9a96038fa687684e8c2efb96e53e249d0cc892/textual_widgets-0.32.3.tar.gz", hash = "sha256:1b27f5f73087b3d69b6c3dc3c960b415f17f1dac593327727e0a6858715cfde9", size = 120466, upload-time = "2026-12-29T00:51:19.843Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/1c/54ee4df9e38ce85327ce4db893a14a57cb74be436d1dd4b8578d67b31a11/textual_widgets-0.32.4.tar.gz", hash = "sha256:b9c2c331e8ed730f1714f531bed477cdbb249324e45993f19c79ed7dc13f9b4c", size = 126710, upload-time = "2026-12-30T02:39:19.332Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/83/e2/3a789bbb84db1e29ed4ddcd497f1f845625e251c8d256108095d0dd60469/textual_widgets-0.32.3-py3-none-any.whl", hash = "sha256:70edd240932041030a2f106c10fa7e4592ab0a3e74cca4e9333b40a81fbd7a8d", size = 107028, upload-time = "2026-12-29T00:51:18.549Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/45/34c8be33e2db87d4f1f7365487e7cd0bf55c68aa65173823b87a17367f1d/textual_widgets-0.32.4-py3-none-any.whl", hash = "sha256:9a2069c09fa4d4003fba62714847bcac06c6cf29115fd8a93ea97aeb1744f64f", size = 109859, upload-time = "2026-12-30T02:39:18.003Z" },
 ]
 
 [[package]]
