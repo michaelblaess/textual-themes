@@ -55,7 +55,7 @@ Themes (alphabetical):
 from __future__ import annotations
 
 from dataclasses import asdict
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from textual.theme import Theme
 
@@ -142,7 +142,7 @@ RETRO_THEME_NAMES: list[str] = [theme.name for theme in RETRO_THEMES]
 THEME_DISPLAY_NAMES: dict[str, str] = DISPLAY_NAMES
 
 
-def register_all(app: App[object]) -> None:
+def register_all(app: App[Any]) -> None:
     """Register all retro themes with a Textual App.
 
     Example:

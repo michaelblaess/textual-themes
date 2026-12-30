@@ -28,7 +28,7 @@ laeuft ohne dieses Extra."""
 
 def main() -> None:
     with contextlib.suppress(Exception):
-        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     parser = argparse.ArgumentParser(
         prog="python -m textual_themes",
         description=f"textual-themes v{__version__} demo — browse all retro themes.",

@@ -366,7 +366,7 @@ Use these slugs with `app.theme = "..."`:
 ## Requirements
 
 - Python >= 3.12
-- Textual >= 0.85
+- Textual >= 0.86
 
 ## Editing themes
 

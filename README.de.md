@@ -370,7 +370,7 @@ Verwende diese Slugs mit `app.theme = "..."`:
 ## Voraussetzungen
 
 - Python >= 3.12
-- Textual >= 0.85
+- Textual >= 0.86
 
 ## Themes bearbeiten
 

@@ -18,11 +18,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from rich.markup import escape
 from rich.text import Text
 from textual.app import App, ComposeResult, RenderResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
+from textual.theme import Theme
 from textual.widgets import (
     Button,
     Checkbox,
@@ -111,7 +113,7 @@ class MyApp(App):
     def __init__(self) -> None:
         super().__init__()
         register_all(self)
-        self.theme = "c64"
+        self.theme = "brotkasten"
 ```
 """
 
@@ -195,7 +197,7 @@ class AboutModalScreen(ModalScreen[None]):
         text = Text()
         text.append(f"v{__version__}", style="bold")
         text.append(" by Michael Blaess\n\n")
-        text.append("35 retro color themes for Textual TUI applications.\n\n")
+        text.append(f"{len(RETRO_THEME_NAMES)} retro color themes for Textual TUI applications.\n\n")
         text.append("Active theme:\n", style="dim")
         text.append(f"    {self._theme_display}\n\n", style="bold")
         text.append(
@@ -426,7 +428,9 @@ class ThemeDemoApp(App[None]):
         super().__init__()
         register_all(self)
         # Load any previously saved generator-themes from disk
-        self._saved_themes = load_saved_themes()
+        # A saved built-in theme is already listed. Twice in the list, n/p would
+        # keep jumping back to its first position.
+        self._saved_themes = [theme for theme in load_saved_themes() if theme.name not in RETRO_THEME_NAMES]
         for theme in self._saved_themes:
             self.register_theme(theme)
         # Build a full list of theme names that the app knows
@@ -646,7 +650,7 @@ class ThemeDemoApp(App[None]):
             for theme in self._saved_themes:
                 saved_node.add_leaf(theme.name, data=theme.name)
 
-    def _log(self, message: str) -> None:
+    def _write_log(self, message: str) -> None:
         """Append a line to the log panel (visible or not).
 
         Also mirrors to a plain-text history so `c` can copy the whole log.
@@ -691,9 +695,9 @@ class ThemeDemoApp(App[None]):
         log.write("Pick a theme on the left, press [b]n[/b] / [b]p[/b] to cycle, or [b]Ctrl+P[/b] for the picker.")
 
         # Seed the toggleable log panel
-        self._log(f"[dim]textual-themes demo v{__version__} ready.[/dim]")
+        self._write_log(f"[dim]textual-themes demo v{__version__} ready.[/dim]")
         if self._saved_themes:
-            self._log(f"[green]Loaded {len(self._saved_themes)} saved theme(s) from disk.[/green]")
+            self._write_log(f"[green]Loaded {len(self._saved_themes)} saved theme(s) from disk.[/green]")
 
         # Enable live theme switching on sidebar arrow-key navigation only
         # after all mount-time tree highlights have drained.
@@ -776,7 +780,7 @@ class ThemeDemoApp(App[None]):
         self.register_theme(new_theme)
         self._last_generated_name = new_theme.name
         self.theme = new_theme.name
-        self._log(
+        self._write_log(
             f"[cyan]GEN[/cyan]   {'dark' if dark else 'light'} "
             f"[b]{new_theme.name}[/b] "
             f"primary={new_theme.primary} accent={new_theme.accent}"
@@ -791,11 +795,11 @@ class ThemeDemoApp(App[None]):
         """Persist the current theme to ~/.textual-themes/saved/<name>.json."""
         theme_obj = self._get_current_theme_obj()
         if theme_obj is None:
-            self._log("[red]ERR[/red]   no theme object found for current theme")
+            self._write_log("[red]ERR[/red]   no theme object found for current theme")
             self.notify("Cannot save: no current theme", severity="error")
             return
         path = save_theme(theme_obj)
-        self._log(f"[green]SAVE[/green]  wrote {path}")
+        self._write_log(f"[green]SAVE[/green]  wrote {path}")
         # Add to saved list if it wasn't already there
         if not any(t.name == theme_obj.name for t in self._saved_themes):
             self._saved_themes.append(theme_obj)
@@ -804,7 +808,7 @@ class ThemeDemoApp(App[None]):
             self._refresh_theme_tree()
         self.notify(f"Saved {theme_obj.name}", title="Save", timeout=2)
 
-    def _get_current_theme_obj(self):
+    def _get_current_theme_obj(self) -> Theme | None:
         """Find the Theme instance matching the current self.theme name."""
         current = self.theme
         if not current:
@@ -837,7 +841,7 @@ class ThemeDemoApp(App[None]):
             except Exception:
                 pass
 
-    def action_screenshot(self) -> None:
+    def action_screenshot(self, filename: str | None = None, path: str | None = None) -> None:
         # Save as <theme-slug>.svg (no timestamp) so repeated captures
         # overwrite cleanly — run the demo from docs/screenshots/ to
         # regenerate the gallery in place.
@@ -862,7 +866,9 @@ class ThemeDemoApp(App[None]):
             return
         text = "\n".join(self._log_history)
         self.copy_to_clipboard(text)
-        self._log(f"[cyan]COPY[/cyan]  copied {len(self._log_history)} log lines ({len(text)} chars) to clipboard")
+        self._write_log(
+            f"[cyan]COPY[/cyan]  copied {len(self._log_history)} log lines ({len(text)} chars) to clipboard"
+        )
         self.notify(
             f"Copied {len(self._log_history)} lines to clipboard",
             timeout=2,
@@ -880,7 +886,7 @@ class ThemeDemoApp(App[None]):
             self._all_theme_names.append(theme.name)
             added += 1
         self._refresh_theme_tree()
-        self._log(
+        self._write_log(
             f"[cyan]LOAD[/cyan]  rescanned saved-dir, "
             f"added {added} new theme(s) "
             f"(total saved: {len(self._saved_themes)})"
@@ -911,16 +917,16 @@ class ThemeDemoApp(App[None]):
             data = json.loads(path.read_text(encoding="utf-8"))
             theme_obj = theme_from_dict(data)
         except Exception as exc:
-            self._log(f"[red]ERR[/red]   failed to import {path}: {exc}")
-            self.notify(f"Import failed: {exc}", severity="error")
+            self._write_log(f"[red]ERR[/red]   failed to import {escape(str(path))}: {escape(str(exc))}")
+            self.notify(f"Import failed: {exc}", severity="error", markup=False)
             return
         if theme_obj.name in self._registered_themes:
-            self._log(f"[yellow]WARN[/yellow]  theme '{theme_obj.name}' already registered, switching to it")
+            self._write_log(f"[yellow]WARN[/yellow]  theme '{theme_obj.name}' already registered, switching to it")
         else:
             self.register_theme(theme_obj)
             self._saved_themes.append(theme_obj)
             self._all_theme_names.append(theme_obj.name)
             self._refresh_theme_tree()
-            self._log(f"[green]LOAD[/green]  imported {theme_obj.name} from {path}")
+            self._write_log(f"[green]LOAD[/green]  imported {theme_obj.name} from {escape(str(path))}")
         self.theme = theme_obj.name
         self.notify(f"Loaded {theme_obj.name}", timeout=2)

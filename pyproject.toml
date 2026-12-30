@@ -35,7 +35,7 @@ dependencies = []
 # harte Abhaengigkeit, damit die Trennung zu palettes.py auch in der
 # Installation sichtbar wird.
 textual = [
-    "textual>=0.85",
+    "textual>=0.86",
 ]
 # Die Demo braucht Splitter und den Terminal-Titel, die Themes selbst nicht.
 # Deshalb nur als Extra. Seit textual-widgets auf PyPI liegt, als Version statt

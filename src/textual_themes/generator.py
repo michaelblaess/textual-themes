@@ -1,7 +1,7 @@
 """Random theme generator + JSON persistence.
 
 Internal helper used by the demo app. Not part of the public package
-API — the textual-themes package exports only the 39 curated themes.
+API — the textual-themes package exports only the curated themes.
 
 The generator builds a Textual `Theme` from a randomly picked HSL
 colour-harmony strategy (analogous / complementary / triadic /
@@ -16,11 +16,30 @@ from __future__ import annotations
 import colorsys
 import json
 import random
+import re
 from pathlib import Path
 
+from textual.color import Color, ColorParseError
 from textual.theme import Theme
 
 SAVED_DIR = Path.home() / ".textual-themes" / "saved"
+
+# Letters, digits, "-" and "_" - no path separators, no markup brackets
+_NAME_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+
+_COLOR_KEYS = (
+    "primary",
+    "secondary",
+    "accent",
+    "foreground",
+    "background",
+    "surface",
+    "panel",
+    "boost",
+    "warning",
+    "error",
+    "success",
+)
 
 _HARMONY_STRATEGIES = ("analogous", "complementary", "triadic", "split-complementary")
 
@@ -238,8 +257,18 @@ def theme_from_dict(data: dict[str, object]) -> Theme:
     # absent in older saved files, hence the defensive parsing.
     raw_vars = data.get("variables")
     variables = {str(k): str(v) for k, v in raw_vars.items()} if isinstance(raw_vars, dict) else {}
+    name = str(data["name"])
+    if not _NAME_PATTERN.fullmatch(name):
+        # The name becomes a file name in save_theme() and markup in the demo
+        raise ValueError(f"Invalid theme name {name!r}: use letters, digits, '-' and '_'")
+    for key in _COLOR_KEYS:
+        if data.get(key):
+            try:
+                Color.parse(str(data[key]))
+            except ColorParseError as exc:
+                raise ValueError(f"Invalid color for {key}: {data[key]!r}") from exc
     return Theme(
-        name=str(data["name"]),
+        name=name,
         primary=str(data["primary"]),
         secondary=str(data["secondary"]),
         accent=str(data["accent"]),

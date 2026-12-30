@@ -689,7 +689,7 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.0" },
     { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.5" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.3" },
-    { name = "textual", marker = "extra == 'textual'", specifier = ">=0.85" },
+    { name = "textual", marker = "extra == 'textual'", specifier = ">=0.86" },
     { name = "textual-themes", extras = ["demo"], marker = "extra == 'dev'" },
     { name = "textual-themes", extras = ["textual"], marker = "extra == 'demo'" },
     { name = "textual-widgets", marker = "extra == 'demo'", specifier = ">=0.32.3" },
